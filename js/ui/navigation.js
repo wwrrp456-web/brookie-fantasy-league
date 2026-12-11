@@ -45,6 +45,7 @@ function renderAll(){
   renderSpotlightCard();
   renderWhatsNewCard();
   renderStandings();
+  renderStandingsPodium();
   renderNameReactions();
   renderHonorBoard();
   renderBadges();
@@ -109,6 +110,20 @@ function renderAll(){
   renderStatsQuickNav();
 }
 
+// تجميع طلبات إعادة الرسم: عند فتح الصفحة تصل 4-5 قيم من Firebase متقاربة، وكل واحدة كانت تعيد رسم الصفحة كلها.
+// هذي الدالة تدمجها في رسمة واحدة، وتشغّل الدوال الممرَّرة (cb) بعد الرسم. الاستدعاء المباشر لـrenderAll() يبقى للأحداث اللي تحتاج رسمًا فوريًا.
+let _renderAllTimer = null;
+const _renderAllAfter = [];
+function scheduleRenderAll(cb){
+  if(typeof cb === 'function') _renderAllAfter.push(cb);
+  if(_renderAllTimer !== null) return;
+  _renderAllTimer = setTimeout(()=>{
+    _renderAllTimer = null;
+    renderAll();
+    _renderAllAfter.splice(0).forEach(fn=>{ try{ fn(); }catch(e){ console.warn('تعذّر تنفيذ خطوة بعد الرسم:', e); } });
+  }, 60);
+}
+
 // ---------- Tabs ----------
 // الشريط يتمركز على التبويب النشط تلقائيًا، ويعرض تلاشيًا وسهمًا لو فيه تبويبات مخفية (001-T013، FR-03)
 const tabsNav = document.getElementById('mainTabs');
@@ -148,6 +163,10 @@ if(tabsNav){
     tabsNav.scrollBy({left: (rtl ? -1 : 1) * tabsNav.clientWidth * 0.7, behavior: 'smooth'});
   });
   centerActiveTab(false); updateTabCues();
+  // الخط يغيّر عرض التبويبات بعد التحميل: نعيد التوسيط حتى ما يُقصّ أول تبويب عند الحافة
+  const _recenterTabs = ()=>{ centerActiveTab(false); updateTabCues(); };
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(_recenterTabs);
+  window.addEventListener('load', _recenterTabs);
 }
 
 // ---------- مؤشر حالة الاتصال بالإنترنت ----------

@@ -203,6 +203,8 @@ function renderStandings(){
     });
   }
 
+  // انتهى التحميل: نشيل حالة «loading» (كانت تترك حشوة 40px وتضيّق الجدول بعد أول رسم)
+  if(box){ box.classList.remove('loading'); box.removeAttribute('aria-busy'); }
   const eyebrow = document.getElementById('standingsEyebrow');
   if(eyebrow) eyebrow.textContent = hasRounds ? `الموسم الثاني · الجولة ${getCurrentRoundNumber()}` : 'الموسم الثاني';
   let html = `<div class="table-caption"><h2 class="table-title">الترتيب العام</h2><span class="pill">${formatCount(standings.length, 'مشارك')}</span></div>`;

@@ -17,6 +17,8 @@
 <meta name="theme-color" content="#0B0D1F">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preload" href="assets/fonts/tajawal-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/tajawal-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/base.css">
@@ -24,6 +26,7 @@
 <link rel="stylesheet" href="css/medals.css">
 <link rel="stylesheet" href="css/results-import.css">
 <link rel="stylesheet" href="css/standings-tab.css">
+<link rel="stylesheet" href="css/standings-podium.css">
 <link rel="stylesheet" href="css/rounds-tab.css">
 <link rel="stylesheet" href="css/round-wall.css">
 <link rel="stylesheet" href="css/name-reactions.css">
@@ -139,7 +142,13 @@
     </div>
 
     <div id="newRoundBannerBox"></div>
-    <div id="standingsBox" class="loading">جارٍ تحميل البيانات...</div>
+    <div id="podiumBox" hidden></div>
+    <div id="standingsBox" class="loading" aria-busy="true">
+      <div class="skeleton" role="status" aria-label="جارٍ تحميل الترتيب">
+        <div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div>
+        <div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div>
+      </div>
+    </div>
 
     <div class="toolbar">
       <button class="btn ghost" id="refreshBtn"><span class="ic" data-icon="refresh"></span> تحديث</button>
@@ -800,80 +809,80 @@
 
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" data-h2c="1"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
 
-<script src="js/data/season-config.js"></script>
-<script src="js/data/season-2/participants.js"></script>
-<script src="js/data/season-2/clubs.js"></script>
-<script src="js/data/season-2/rounds-seed.js"></script>
-<script src="js/generated/assets.js"></script>
-<script src="js/ui/icon-helper.js"></script>
-<script src="js/ui/crests.js"></script>
-<script src="js/ui/empty-state.js"></script>
-<script src="js/ui/medals.js"></script>
-<script src="js/core/config.js"></script>
-<script src="js/core/ar-format.js"></script>
-<script src="js/core/whatsapp-text.js"></script>
-<script src="js/core/storage.js"></script>
-<script src="js/core/standings-engine.js"></script>
-<script src="js/core/club-engine.js"></script>
-<script src="js/core/insights-engine.js"></script>
-<script src="js/voice/voice-kit.js"></script>
-<script src="js/voice/whatsapp-report.js"></script>
-<script src="js/voice/banter.js"></script>
-<script src="js/voice/registry.js"></script>
-<script src="js/voice/voice-engine.js"></script>
-<script src="js/core/dom-utils.js"></script>
-<script src="js/features/standings-table.js"></script>
-<script src="js/features/standings-widgets.js"></script>
-<script src="js/features/my-dashboard.js"></script>
-<script src="js/features/participants-tab.js"></script>
-<script src="js/features/rounds-tab.js"></script>
-<script src="js/features/round-wall.js"></script>
-<script src="js/features/name-reactions.js"></script>
-<script src="js/features/season-duel.js"></script>
-<script src="js/features/round-story-card.js"></script>
-<script src="js/voice/spotlight-angles.js"></script>
-<script src="js/voice/spotlight.js"></script>
-<script src="js/features/spotlight-card.js"></script>
-<script src="js/features/whats-new-card.js"></script>
-<script src="js/features/participant-profile.js"></script>
-<script src="js/features/round-poll.js"></script>
-<script src="js/features/notification-center.js"></script>
-<script src="js/features/sub-groups.js"></script>
-<script src="js/features/hot-cold-streaks.js"></script>
-<script src="js/features/badge-toast.js"></script>
-<script src="js/features/club-swap-lab.js"></script>
-<script src="js/features/personal-status-bar.js"></script>
-<script src="js/features/live-focus-mode.js"></script>
-<script src="js/features/stats-tab.js"></script>
-<script src="js/features/rules-and-about.js"></script>
-<script src="js/features/champion-honor.js"></script>
-<script src="js/features/admin-auth-settings.js"></script>
-<script src="js/core/results-import.js"></script>
-<script src="js/core/community-reports-analyze.js"></script>
-<script src="js/features/admin-round-form.js"></script>
-<script src="js/features/results-import-ui.js"></script>
-<script src="js/features/admin-community-reports.js"></script>
-<script src="js/features/community-copy.js"></script>
-<script src="js/features/admin-champion-admin.js"></script>
-<script src="js/features/admin-season-lock.js"></script>
-<script src="js/ui/card-layout.js"></script>
-<script src="js/ui/card-io.js"></script>
-<script src="js/ui/export-tools.js"></script>
-<script src="js/generated/card-themes.js"></script>
-<script src="js/ui/card-kit.js"></script>
-<script src="js/ui/standings-card.js"></script>
-<script src="js/ui/champion-card.js"></script>
-<script src="js/ui/wrap-profile-cards.js"></script>
-<script src="js/ui/duel-card.js"></script>
-<script src="js/ui/my-clubs-card.js"></script>
-<script src="js/ui/certificate-card.js"></script>
-<script src="js/ui/navigation.js"></script>
-<script src="js/ui/theme-and-onboarding.js"></script>
-<script src="js/main.js"></script>
+<script defer src="js/data/season-config.js"></script>
+<script defer src="js/data/season-2/participants.js"></script>
+<script defer src="js/data/season-2/clubs.js"></script>
+<script defer src="js/data/season-2/rounds-seed.js"></script>
+<script defer src="js/generated/assets.js"></script>
+<script defer src="js/ui/icon-helper.js"></script>
+<script defer src="js/ui/crests.js"></script>
+<script defer src="js/ui/empty-state.js"></script>
+<script defer src="js/ui/medals.js"></script>
+<script defer src="js/core/config.js"></script>
+<script defer src="js/core/ar-format.js"></script>
+<script defer src="js/core/whatsapp-text.js"></script>
+<script defer src="js/core/storage.js"></script>
+<script defer src="js/core/standings-engine.js"></script>
+<script defer src="js/core/club-engine.js"></script>
+<script defer src="js/core/insights-engine.js"></script>
+<script defer src="js/voice/voice-kit.js"></script>
+<script defer src="js/voice/whatsapp-report.js"></script>
+<script defer src="js/voice/banter.js"></script>
+<script defer src="js/voice/registry.js"></script>
+<script defer src="js/voice/voice-engine.js"></script>
+<script defer src="js/core/dom-utils.js"></script>
+<script defer src="js/features/standings-table.js"></script>
+<script defer src="js/features/standings-podium.js"></script>
+<script defer src="js/features/standings-widgets.js"></script>
+<script defer src="js/features/my-dashboard.js"></script>
+<script defer src="js/features/participants-tab.js"></script>
+<script defer src="js/features/rounds-tab.js"></script>
+<script defer src="js/features/round-wall.js"></script>
+<script defer src="js/features/name-reactions.js"></script>
+<script defer src="js/features/season-duel.js"></script>
+<script defer src="js/features/round-story-card.js"></script>
+<script defer src="js/voice/spotlight-angles.js"></script>
+<script defer src="js/voice/spotlight.js"></script>
+<script defer src="js/features/spotlight-card.js"></script>
+<script defer src="js/features/whats-new-card.js"></script>
+<script defer src="js/features/participant-profile.js"></script>
+<script defer src="js/features/round-poll.js"></script>
+<script defer src="js/features/notification-center.js"></script>
+<script defer src="js/features/sub-groups.js"></script>
+<script defer src="js/features/hot-cold-streaks.js"></script>
+<script defer src="js/features/badge-toast.js"></script>
+<script defer src="js/features/club-swap-lab.js"></script>
+<script defer src="js/features/personal-status-bar.js"></script>
+<script defer src="js/features/live-focus-mode.js"></script>
+<script defer src="js/features/stats-tab.js"></script>
+<script defer src="js/features/rules-and-about.js"></script>
+<script defer src="js/features/champion-honor.js"></script>
+<script defer src="js/features/admin-auth-settings.js"></script>
+<script defer src="js/core/results-import.js"></script>
+<script defer src="js/core/community-reports-analyze.js"></script>
+<script defer src="js/features/admin-round-form.js"></script>
+<script defer src="js/features/results-import-ui.js"></script>
+<script defer src="js/features/admin-community-reports.js"></script>
+<script defer src="js/features/community-copy.js"></script>
+<script defer src="js/features/admin-champion-admin.js"></script>
+<script defer src="js/features/admin-season-lock.js"></script>
+<script defer src="js/ui/card-layout.js"></script>
+<script defer src="js/ui/card-io.js"></script>
+<script defer src="js/ui/export-tools.js"></script>
+<script defer src="js/generated/card-themes.js"></script>
+<script defer src="js/ui/card-kit.js"></script>
+<script defer src="js/ui/standings-card.js"></script>
+<script defer src="js/ui/champion-card.js"></script>
+<script defer src="js/ui/wrap-profile-cards.js"></script>
+<script defer src="js/ui/duel-card.js"></script>
+<script defer src="js/ui/my-clubs-card.js"></script>
+<script defer src="js/ui/certificate-card.js"></script>
+<script defer src="js/ui/navigation.js"></script>
+<script defer src="js/ui/theme-and-onboarding.js"></script>
+<script defer src="js/main.js"></script>
 </body>
 </html>
