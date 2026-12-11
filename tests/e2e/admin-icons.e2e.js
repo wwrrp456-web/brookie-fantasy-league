@@ -43,7 +43,7 @@ const EMO_TEST = () => /\p{Extended_Pictographic}/u;
       await page.waitForTimeout(1500);
       await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
       const w0 = await page.evaluate(() => (window.__FAKE_FIREBASE__ ? window.__FAKE_FIREBASE__.writes : 0));
-      await page.click('nav.tabs button[data-tab="admin"]');
+      await page.dispatchEvent('nav.tabs button[data-tab="admin"]', 'click');
       await page.fill('#pinInput', await page.evaluate(() => CURRENT_ADMIN_PIN));
       await page.click('#loginBtn');
       await page.waitForTimeout(600);

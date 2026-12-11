@@ -57,7 +57,7 @@ const measure = () => {
       await page.waitForTimeout(500);
       let all = [];
       for (const tab of TABS) {
-        await page.click(`nav.tabs button[data-tab="${tab}"]`);
+        await page.dispatchEvent(`nav.tabs button[data-tab="${tab}"]`, 'click');
         await page.waitForTimeout(250);
         await page.evaluate(() => document.querySelectorAll('section.panel.active details').forEach(d => { d.open = true; }));
         const m = await page.evaluate(measure);

@@ -25,7 +25,7 @@ async function openPage(browser, { width, light, asMe }) {
   return page;
 }
 async function openTab(page, tab) {
-  await page.click(`nav.tabs button[data-tab="${tab}"]`);
+  await page.dispatchEvent(`nav.tabs button[data-tab="${tab}"]`, 'click');
   await page.waitForTimeout(250);
   await page.evaluate(() => document.querySelectorAll('section.panel.active details').forEach(d => { d.open = true; }));
 }

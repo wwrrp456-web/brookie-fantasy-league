@@ -26,7 +26,7 @@ const TABLE = `| النادي | النتيجة | الخصم | التاريخ | �
       const errors = [], outside = [];
       page.on('pageerror', e => errors.push(e.message));
       page.on('request', r => { if (!r.url().startsWith(origin) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) outside.push(r.url()); });
-      await page.click('nav.tabs button[data-tab="admin"]');
+      await page.dispatchEvent('nav.tabs button[data-tab="admin"]', 'click');
       await page.fill('#pinInput', '2580'); await page.click('#loginBtn');
       await page.waitForSelector('#adminPanel .status-msg', { state: 'visible' });
       const next = await page.evaluate(() => DATA.rounds[DATA.rounds.length - 1].number + 1);

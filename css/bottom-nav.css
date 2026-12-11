@@ -1,0 +1,49 @@
+/* شريط التنقل السفلي (الجلسة 2): للجوال فقط (أقل من 700px). رموز التصميم فقط. */
+.bottom-nav,.bn-sheet{display:none;}
+@media (max-width:699px){
+  :root{--bottom-nav-h:60px;}
+  /* الشريط العلوي يُخفى: التنقل صار بالأسفل (التبويبات الأصلية تبقى بالـDOM لأن الشريط السفلي يضغطها) */
+  .tab-shell{display:none;}
+  body{padding-bottom:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));}
+  .bottom-nav{
+    position:fixed;inset-inline:0;bottom:0;z-index:600;
+    display:grid;grid-template-columns:repeat(5,1fr);
+    height:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+    background:var(--c-surface-1);border-top:1px solid var(--c-border);
+  }
+  .bn-item{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border:0;background:none;color:var(--c-text-2);font-family:inherit;font-size:11px;font-weight:700;
+    cursor:pointer;padding:var(--sp-1) 0;min-height:48px;
+  }
+  .bn-ic{display:inline-grid;line-height:0;}
+  .bn-ic svg{width:22px;height:22px;}
+  .bn-item.active{color:var(--c-brand);}
+  .bn-item.active::before{
+    content:'';position:absolute;top:0;width:28px;height:3px;border-radius:0 0 var(--r-sm) var(--r-sm);background:var(--c-brand);
+  }
+  .bn-dot{position:absolute;top:8px;inset-inline-start:calc(50% + 6px);width:8px;height:8px;border-radius:var(--r-pill);background:var(--c-down);}
+  .bn-dot[hidden]{display:none;}
+  .bn-sheet{
+    position:fixed;inset-inline:var(--sp-3);bottom:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + var(--sp-2));z-index:601;
+    display:grid;gap:var(--sp-1);padding:var(--sp-2);
+    background:var(--c-surface-2);border:1px solid var(--c-border-strong);border-radius:var(--r-lg);
+    box-shadow:0 8px 32px var(--c-border);
+  }
+  .bn-sheet[hidden]{display:none;}
+  .bn-sheet-item{
+    display:flex;align-items:center;gap:var(--sp-3);min-height:48px;padding:0 var(--sp-3);
+    border:0;border-radius:var(--r-md);background:none;color:var(--c-text);
+    font-family:inherit;font-size:var(--fs-md);font-weight:700;cursor:pointer;text-align:start;
+  }
+  .bn-sheet-item.active{background:var(--c-surface-1);color:var(--c-brand);}
+  .bn-sheet-item .bn-ic svg{width:20px;height:20px;}
+  /* العناصر الثابتة القديمة ترتفع فوق الشريط */
+  #statusBarBox{bottom:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));}
+  .champion-toast{bottom:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + var(--sp-4));}
+}
+
+/* الكمبيوتر الواسع: محاذاة عرض المحتوى مع عرض شريط التبويبات (كان المحتوى 1040 والتبويبات 1200) */
+@media (min-width:1100px){
+  .wrap{max-width:1200px;}
+}
