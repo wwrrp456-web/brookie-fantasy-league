@@ -65,6 +65,7 @@ async function applyMyId(id){
   if(mainSel) mainSel.value = id || '';
   _h2hDefaultedToMe = false; // إعادة تعيين "أنت" تلقائيًا بالمواجهة المباشرة عند تبديل الهوية
   renderStandings();
+  renderStandingsPodium();
   renderNameReactions();
   renderPredictions();
   renderMyDashboard();

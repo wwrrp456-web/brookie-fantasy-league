@@ -25,10 +25,9 @@ loadData();
 loadPredictions();
 loadAdminPin();
 trackVisit();
-loadChampionData().then(()=>{ renderAll(); syncChampionAdminUI(); });
+loadChampionData().then(()=>{ scheduleRenderAll(()=>{ syncChampionAdminUI(); handleParticipantHash(); }); });
 startRealtimeSync();
-// رابط مباشر لمشارك — يُطبَّق بعد تحميل البيانات والرسم
-setTimeout(handleParticipantHash, 800);
+// رابط مباشر لمشارك: يُطبَّق بعد أول رسم كامل (داخل الخطوة أعلاه)، بدل انتظار ثابت 800ms
 
 // تسجيل service worker لدعم "أضف للشاشة الرئيسية" (PWA) — فشل التسجيل (مثلاً
 // متصفح قديم لا يدعمه) لا يوقف أي شيء آخر في الصفحة، فقط تظل خاصية التثبيت

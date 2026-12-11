@@ -30,7 +30,7 @@ const check = (name, got, want) => {
       await page.goto('file://' + path.join(ROOT, 'index.html'));
       await page.waitForTimeout(1500);
       for (const tab of TABS) {
-        await page.click(`nav.tabs button[data-tab="${tab}"]`);
+        await page.dispatchEvent(`nav.tabs button[data-tab="${tab}"]`, 'click');
         await page.waitForTimeout(150);
         await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
         const r = await page.evaluate(() => {

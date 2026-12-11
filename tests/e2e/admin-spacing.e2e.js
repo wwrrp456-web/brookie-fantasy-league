@@ -16,7 +16,7 @@ const check = (name, got, want) => { const ok = JSON.stringify(got) === JSON.str
   try {
     for (const light of [false, true]) for (const w of [360, 390, 1366]) {
       const { page, context } = await snap.openPage(browser, { fixture, overrides, now: fixture.exportedAt, origin, root: ROOT }, { width: w, light });
-      await page.click('nav.tabs button[data-tab="admin"]');
+      await page.dispatchEvent('nav.tabs button[data-tab="admin"]', 'click');
       await page.fill('#pinInput', '2580'); await page.click('#loginBtn');
       await page.waitForSelector('#adminPanel .status-msg', { state: 'visible' });
       const m = await page.evaluate(() => {

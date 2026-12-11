@@ -76,7 +76,7 @@ const check = (name, got, want) => {
     check('مشاركة الملخص تمرّر ملفًا باسم إنجليزي', await page.evaluate(() => window.__shared), `brookie-season-wrap-round-${info.round}-dark.png`);
 
     // الملف الشخصي: يُفتح من تبويب المشاركين
-    await page.click('nav.tabs button[data-tab="participants"]');
+    await page.dispatchEvent('nav.tabs button[data-tab="participants"]', 'click');
     await page.evaluate(pid => { toggleParticipantProfile(pid); }, info.pid);
     await page.waitForSelector(`#dlProfileBtn-${info.pid}`);
     r = await dl(`#dlProfileBtn-${info.pid}`, 'light');
