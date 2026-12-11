@@ -26,6 +26,13 @@ html.light-mode .podium-1 .podium-score{color:var(--c-brand-strong);}
 .podium-score-label{font-size:var(--fs-xs);color:var(--c-text-2);}
 .podium-move{font-size:var(--fs-xs);}
 .podium-gap{font-size:var(--fs-xs);color:var(--c-text-2);line-height:1.4;}
+/* مضغوطة: ميدالية واسم ورصيد فقط */
+.podium-compact{align-items:stretch;}
+.podium-compact .podium-card{padding:var(--sp-2);gap:0;}
+.podium-compact .podium-1{padding-block:var(--sp-2);}
+.podium-compact .podium-clubs,.podium-compact .podium-score-label,.podium-compact .podium-move,.podium-compact .podium-gap{display:none;}
+.podium-compact .podium-score,.podium-compact .podium-1 .podium-score{font-size:var(--fs-lg);}
+.podium-compact .podium-name,.podium-compact .podium-1 .podium-name{font-size:var(--fs-xs);-webkit-line-clamp:1;}
 @media (min-width:900px){
   .podium{max-width:760px;margin-inline:auto;gap:var(--sp-4);}
   .podium-card{padding:var(--sp-4);}

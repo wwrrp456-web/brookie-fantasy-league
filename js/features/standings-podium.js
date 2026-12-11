@@ -34,6 +34,8 @@ function renderStandingsPodium(){
     </div>`;
   }).join('');
   box.hidden = false;
-  box.innerHTML = `<div class="podium" role="list" aria-label="المراكز الثلاثة الأولى">${cards}</div>`;
+  // الزائر المعرّف نفسه عنده «حالتي» فوق الجدول، فتُضغط المنصة لصف رفيع حتى يبقى SC-05 (أول 5 صفوف داخل 844px)
+  const compact = (MY_ID !== null) ? ' podium-compact' : '';
+  box.innerHTML = `<div class="podium${compact}" role="list" aria-label="المراكز الثلاثة الأولى">${cards}</div>`;
   box.querySelectorAll('.podium-card').forEach(c=> c.setAttribute('role', 'listitem'));
 }
