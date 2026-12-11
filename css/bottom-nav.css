@@ -18,7 +18,9 @@
   }
   .bn-ic{display:inline-grid;line-height:0;}
   .bn-ic svg{width:22px;height:22px;}
-  .bn-item.active{color:var(--c-brand);}
+  /* النص بلون النص العادي (تباين البنفسجي على الخلفية 4.13 أقل من 4.5)، والأيقونة والخط العلوي بنفسجيان */
+  .bn-item.active{color:var(--c-text);}
+  .bn-item.active .bn-ic{color:var(--c-brand);}
   .bn-item.active::before{
     content:'';position:absolute;top:0;width:28px;height:3px;border-radius:0 0 var(--r-sm) var(--r-sm);background:var(--c-brand);
   }
@@ -36,7 +38,8 @@
     border:0;border-radius:var(--r-md);background:none;color:var(--c-text);
     font-family:inherit;font-size:var(--fs-md);font-weight:700;cursor:pointer;text-align:start;
   }
-  .bn-sheet-item.active{background:var(--c-surface-1);color:var(--c-brand);}
+  .bn-sheet-item.active{background:var(--c-surface-1);color:var(--c-text);}
+  .bn-sheet-item.active .bn-ic{color:var(--c-brand);}
   .bn-sheet-item .bn-ic svg{width:20px;height:20px;}
   /* العناصر الثابتة القديمة ترتفع فوق الشريط */
   #statusBarBox{bottom:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));}
