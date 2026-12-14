@@ -228,16 +228,20 @@ function computeExtendedBadges(){
   const extra = [];
 
   // أعلى متوسط في الموسم (يحتاج جولتين فأكثر)
-  let bestAvgVal = -1, bestAvgNames = [];
+  // يشمل الجولتين 1 و2 (الجسر)، بخلاف معدل ملف المشارك (من الجولة 3)، فيذكر فترته صراحة
+  // حتى ما يبدو الرقمان متناقضين (مذكرة 14 ديسمبر: 8.9 مقابل 7.7 لأبو أوس)
+  let bestAvgVal = -1, bestAvgNames = [], bestAvgSpan = null;
   PARTICIPANTS.forEach(p=>{
     const hist = histMap[p.id];
     if(hist.length < 2) return;
     const avg = hist.reduce((a,h)=>a+h.points,0) / hist.length;
-    if(avg > bestAvgVal){ bestAvgVal=avg; bestAvgNames=[p.name]; }
-    else if(Math.abs(avg-bestAvgVal)<0.01 && bestAvgVal>0){ bestAvgNames.push(p.name); }
+    const span = [hist[0].round, hist[hist.length-1].round];
+    if(avg > bestAvgVal){ bestAvgVal=avg; bestAvgNames=[p.name]; bestAvgSpan=span; }
+    else if(Math.abs(avg-bestAvgVal)<0.01 && bestAvgVal>0){ bestAvgNames.push(p.name); bestAvgSpan=[Math.min(bestAvgSpan[0],span[0]), Math.max(bestAvgSpan[1],span[1])]; }
   });
   if(bestAvgVal > 0){
-    extra.push({icon:'📈', title:'أعلى متوسط في الموسم', names: bestAvgNames.join('، '), detail:'المعدل ' + (Number.isInteger(Math.round(bestAvgVal*10)/10) ? formatCount(Math.round(bestAvgVal*10)/10, 'نقطة') : (Math.round(bestAvgVal*10)/10) + ' نقطة') + ' في الجولة'});
+    const spanText = bestAvgSpan ? ` (الجولات ${bestAvgSpan[0]}–${bestAvgSpan[1]})` : '';
+    extra.push({icon:'📈', title:'أعلى متوسط في الموسم', names: bestAvgNames.join('، '), detail:'المعدل ' + (Number.isInteger(Math.round(bestAvgVal*10)/10) ? formatCount(Math.round(bestAvgVal*10)/10, 'نقطة') : (Math.round(bestAvgVal*10)/10) + ' نقطة') + ' في الجولة' + spanText});
   }
 
   // أطول سلسلة صعود (نقاط أعلى من الجولة السابقة)

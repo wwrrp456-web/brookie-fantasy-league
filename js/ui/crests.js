@@ -412,7 +412,8 @@ function resetCrestCache(){ _crestUrls.clear(); _crestImgs.clear(); _slugByName 
   const mark = document.getElementById('logoMark');
   if(mark) mark.src = svgToURL(LOGO_SVG.mark);
   const contribute = document.getElementById('contributeLink');
-  if(contribute) contribute.innerHTML = ICONS.edit;
+  // نص ظاهر بجانب الأيقونة (كانت أيقونة قلم فقط، مذكرة 14 ديسمبر): كامل على الشاشات الأعرض، ومختصر على الجوال الضيق
+  if(contribute) contribute.innerHTML = ICONS.edit + '<span class="contribute-label-full">ساهم بالبيانات</span><span class="contribute-label-short">ساهم</span>';
   if(typeof fillStaticIcons === 'function') fillStaticIcons();   // icon-helper.js (001-T011c-1)
   const more = document.getElementById('tabMoreBtn');
   if(more) more.innerHTML = ICONS['chevron-left'];
