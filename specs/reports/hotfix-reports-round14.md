@@ -16,7 +16,7 @@
 | الملف | التغيير |
 |---|---|
 | `js/core/storage.js` | `normalizeSeasonData(raw)`: يفسّر النص، ويحوّل الكائن لقائمة، ويحذف الجولات الفاضية. و`snapshotForActivityLog(data)`: لقطة بدون `activityLog` |
-| `js/report/report-main.js` | `loadTargetRound` يستخدم `normalizeSeasonData`، ولا يلمس `CURRENT_BASE_ROUND`. عند الفشل يعرض "تعذّر تحديد الجولة، حدّث الصفحة" بدل التعليق، **وما يخمّن رقم جولة** (حتى لا تروح التقارير لجولة غلط) |
+| `js/report/report-main.js` | `loadTargetRound` يستخدم `normalizeSeasonData`، ولا يلمس `CURRENT_BASE_ROUND`. عند الفشل أو بعد مهلة 10 ثوانٍ يعرض "تعذّر تحديد الجولة" مع زر "إعادة المحاولة" بدل التعليق، **وما يخمّن رقم جولة** (حتى لا تروح التقارير لجولة غلط) |
 | `js/features/admin-auth-settings.js` | اللقطات بدون سجل، و**تنظيف اللقطات القديمة المتداخلة** في أول حفظ بعد الإصلاح (فترجع بيانات الموسم كائنًا طبيعيًا). و"تراجع" يحافظ على السجل الحالي |
 | `tests/run.js` | 7 اختبارات جديدة |
 | `css/report-page.css` | تنسيق زر "إعادة المحاولة" |
