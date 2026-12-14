@@ -39,7 +39,7 @@ async function open(browser, reports, width) {
   await page.goto('file://' + path.join(ROOT, 'index.html'));
   await page.waitForTimeout(1500);
   const pin = await page.evaluate(() => CURRENT_ADMIN_PIN);
-  await page.click('nav.tabs button[data-tab="admin"]');
+  await page.dispatchEvent('nav.tabs button[data-tab="admin"]', 'click');
   await page.fill('#pinInput', pin);
   await page.click('#loginBtn');
   await page.evaluate(() => { document.getElementById('communityAccordion').open = true; });
@@ -101,7 +101,7 @@ const outText = page => page.evaluate(() => { const o = document.getElementById(
     await page.reload();
     await page.waitForTimeout(1500);
     const pin = await page.evaluate(() => CURRENT_ADMIN_PIN);
-    await page.click('nav.tabs button[data-tab="admin"]'); await page.fill('#pinInput', pin); await page.click('#loginBtn');
+    await page.dispatchEvent('nav.tabs button[data-tab="admin"]', 'click'); await page.fill('#pinInput', pin); await page.click('#loginBtn');
     await page.evaluate(() => { document.getElementById('communityAccordion').open = true; });
     const wB = await writes(page);   // أساس الصفحة بعد إعادة التحميل
     await page.click('#copyAllReportsBtn');

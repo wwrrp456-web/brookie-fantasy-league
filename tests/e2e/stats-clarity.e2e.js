@@ -24,7 +24,7 @@ const check = (name, got, want) => {
     await ff.install(p, { fixture: readJson('tests/fixtures/season.json'), overrides: readJson('tests/fixtures/overrides.json') });
     await p.goto('file://' + path.join(ROOT, 'index.html'));
     await p.waitForTimeout(1500);
-    await p.click('nav.tabs button[data-tab="stats"]');
+    await p.dispatchEvent('nav.tabs button[data-tab="stats"]', 'click');
     await p.waitForTimeout(300);
 
     // ---- كفاءة الأندية: نفس أرقام getClubStats

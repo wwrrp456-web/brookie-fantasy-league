@@ -158,7 +158,7 @@ function startRealtimeSync(){
     const db = _fbInit();
     db.ref('brookie/' + STORAGE_KEY).on('value', snap=>{
       applyLoadedData(snap.exists() ? snap.val() : null);
-      renderAll();
+      scheduleRenderAll();
     }, err=>{ console.warn('انقطعت المزامنة اللحظية لبيانات الجولات:', err); });
 
     db.ref('brookie/' + PRED_STORAGE_KEY).on('value', snap=>{
@@ -171,22 +171,19 @@ function startRealtimeSync(){
     // وأعلام الميزات الـ16 (كلها تصل فورًا لكل الزوار المفتوحين على الصفحة).
     db.ref('brookie/currentChampionId').on('value', snap=>{
       CHAMPION_ID = snap.exists() ? Number(snap.val()) : null;
-      renderAll();
-      syncChampionAdminUI();
+      scheduleRenderAll(syncChampionAdminUI);
     }, err=>{ console.warn('انقطعت المزامنة اللحظية لبطل الموسم:', err); });
 
     db.ref('brookie/seasonChampionsArchive').on('value', snap=>{
       let v = snap.exists() ? snap.val() : [];
       SEASON_CHAMPIONS_ARCHIVE = Array.isArray(v) ? v : Object.values(v||{});
-      renderAll();
-      syncChampionAdminUI();
+      scheduleRenderAll(syncChampionAdminUI);
     }, err=>{ console.warn('انقطعت المزامنة اللحظية لسجل أبطال المواسم:', err); });
 
     db.ref('brookie/championHonorFeatures').on('value', snap=>{
       const loaded = snap.exists() ? snap.val() : {};
       CHAMPION_FEATURE_KEYS.forEach(k=> CHAMPION_FEATURES[k] = !!loaded[k]);
-      renderAll();
-      syncChampionAdminUI();
+      scheduleRenderAll(syncChampionAdminUI);
     }, err=>{ console.warn('انقطعت المزامنة اللحظية لميزات تكريم البطل:', err); });
 
     db.ref('brookie/seasonsArchive').on('value', snap=>{

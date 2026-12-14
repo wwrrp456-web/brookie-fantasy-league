@@ -53,7 +53,7 @@ async function open(browser) {
 async function scanAllTabs(page) {
   const found = [];
   for (const tab of TABS) {
-    await page.click(`nav.tabs button[data-tab="${tab}"]`);
+    await page.dispatchEvent(`nav.tabs button[data-tab="${tab}"]`, 'click');
     await page.waitForTimeout(150);
     // نفتح كل الطيّات (ما هو مطوي ما يظهر بلقطة، لكن نتأكد من محتواه بعد الفتح)
     await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));

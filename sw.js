@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brookie-fantasy-v1';
+const CACHE_NAME = 'brookie-fantasy-v2';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -29,6 +29,24 @@ self.addEventListener('fetch', (event) => {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
+
+  // الخطوط والصور والأيقونات (assets/) نادرًا تتغير: نقدّمها من الكاش فورًا ونحدّثها بالخلفية،
+  // فالزيارة الثانية ما تنتظر الشبكة لها. أما HTML وJS وCSS فتبقى «الشبكة أولًا» لأنها بلا أرقام إصدار،
+  // وتقديم نسخة قديمة منها قد يخلط إصدارين.
+  if(/\/assets\//.test(url.pathname)){
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(req).then((hit) => {
+          const refresh = fetch(req).then((response) => {
+            if(response && response.ok) cache.put(req, response.clone()).catch(() => {});
+            return response;
+          });
+          return hit || refresh;
+        })
+      ).catch(() => fetch(req))
+    );
+    return;
+  }
 
   event.respondWith(
     fetch(req)

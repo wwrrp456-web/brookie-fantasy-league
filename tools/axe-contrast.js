@@ -38,7 +38,7 @@ async function main(argv) {
       await page.evaluate(src => { (0, eval)(src); }, axeSrc);
       result.themes[theme] = {};
       for (const tab of tabs) {
-        await page.click(`nav.tabs button[data-tab="${tab}"]`);
+        await page.dispatchEvent(`nav.tabs button[data-tab="${tab}"]`, 'click');
         await page.waitForTimeout(250);
         await page.evaluate(() => document.querySelectorAll('section.panel.active details').forEach(d => { d.open = true; }));
         const r = await page.evaluate(async () => {

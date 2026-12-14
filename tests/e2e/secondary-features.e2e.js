@@ -28,7 +28,7 @@ const check = (name, got, want) => {
     await page.waitForTimeout(1500);
 
     // ---- الجولات: سجل الجولات التفصيلي مطوي
-    await page.click('nav.tabs button[data-tab="rounds"]');
+    await page.dispatchEvent('nav.tabs button[data-tab="rounds"]', 'click');
     const log = await page.evaluate(() => { const f = document.getElementById('foldRoundsLog'); return { exists: !!f, open: f && f.open, inside: !!document.getElementById('roundsBox').closest('#foldRoundsLog'), cards: document.querySelectorAll('#roundsBox .r2-card, #roundsBox .round-entry-card, #roundsBox details').length }; });
     check('سجل الجولات التفصيلي: داخل طيّة مطوية افتراضيًا', [log.exists, log.open, log.inside], [true, false, true]);
     check('سجل الجولات يُرسم بنفس المنطق (محتوى فعلي)', log.cards > 0, true);
@@ -37,7 +37,7 @@ const check = (name, got, want) => {
     check('الأقسام الأخرى للجولات خارج الطيّة (تقدم الموسم، أرشيف الأبطال)', await page.evaluate(() => ['seasonProgressBox', 'championsArchiveBox'].every(i => !document.getElementById(i).closest('details'))), true);
 
     // ---- الإحصائيات: أدوات إضافية
-    await page.click('nav.tabs button[data-tab="stats"]');
+    await page.dispatchEvent('nav.tabs button[data-tab="stats"]', 'click');
     const tools = await page.evaluate(() => {
       const f = document.getElementById('foldExtraTools');
       return { open: f.open, inside: ['liveFocusOpenBtn', 'whatIfBox', 'scenarioBox', 'seasonDuelBox'].every(i => !!document.getElementById(i).closest('#foldExtraTools')), inStandings: !!document.querySelector('#panel-standings #liveFocusOpenBtn') };
