@@ -21,19 +21,24 @@ document.querySelectorAll('.tabs button').forEach(btn=>{
 });
 
 // ---------- تحديد رقم الجولة المستهدفة (نفس منطق getCurrentRoundNumber+1 في الموقع الرئيسي) ----------
+// صفحة التقارير ما تحمّل rounds-seed.js، فـCURRENT_BASE_ROUND غير معرّف هنا.
+// لا نستخدمه أبدًا (كان سبب تعليق الصفحة على "جارٍ التحميل")، وبدل التخمين نعرض
+// رسالة واضحة، عشان ما تروح التقارير لجولة غلط بصمت.
 async function loadTargetRound(){
+  const chips = ['targetRoundChip', 'targetRoundChipPoints'].map(id=>document.getElementById(id));
   try{
     const snap = await db.ref('brookie/brookie-fantasy-s2-data').get();
-    const data = snap.exists() ? snap.val() : null;
-    const rounds = (data && Array.isArray(data.rounds)) ? data.rounds : [];
-    const last = rounds.length ? Math.max(...rounds.map(r=>r.number)) : CURRENT_BASE_ROUND;
-    targetRound = last + 1;
+    const parsed = normalizeSeasonData(snap.exists() ? snap.val() : null);
+    if(!parsed || !parsed.rounds.length) throw new Error('لا توجد جولات مقروءة في بيانات الموسم');
+    targetRound = Math.max(...parsed.rounds.map(r=>Number(r.number))) + 1;
   }catch(e){
-    targetRound = CURRENT_BASE_ROUND + 1; // تقدير احتياطي لو تعذّرت القراءة
+    console.error('تعذّر تحديد رقم الجولة:', e);
+    targetRound = null;
+    chips.forEach(c=>{ if(c) c.textContent = 'تعذّر تحديد الجولة، حدّث الصفحة'; });
+    return;
   }
   const label = `الجولة ${targetRound}`;
-  document.getElementById('targetRoundChip').textContent = label;
-  document.getElementById('targetRoundChipPoints').textContent = label;
+  chips.forEach(c=>{ if(c) c.textContent = label; });
   startLiveListeners();
 }
 
