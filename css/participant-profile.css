@@ -5,6 +5,8 @@
 .profile-col-title{font-size:0.78rem;font-weight:800;color:var(--muted);margin-bottom:6px;}
 .profile-history-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
 .profile-history-table th,.profile-history-table td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line);}
+.profile-row-opening td{color:var(--c-text-2);font-weight:700;}
+.profile-avg-note{margin-top:6px;font-size:0.74rem;color:var(--muted);}
 .profile-history-table tr.profile-row-mumma td{color:var(--coral);}
 .profile-history-table tr.profile-row-nomatch td{color:var(--c-text-2);}
 .profile-history-table tr.profile-row-great td{color:var(--gold);font-weight:800;}

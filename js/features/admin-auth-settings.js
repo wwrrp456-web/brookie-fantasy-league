@@ -13,8 +13,12 @@ function logAdminActivity(action, opts={}){
   if(!isAdmin) return;
   if(!DATA.activityLog) DATA.activityLog = [];
   const entry = {time: new Date().toISOString(), action};
-  if(opts.snapshot) entry.snapshot = opts.snapshot;
+  if(opts.snapshot) entry.snapshot = snapshotForActivityLog(opts.snapshot);
   DATA.activityLog.unshift(entry);
+  // تنظيف اللقطات القديمة المتداخلة (من قبل إصلاح 14 ديسمبر): أي لقطة تحمل
+  // سجل نشاط داخلها يُحذف منها، فيرجع عمق البيانات طبيعيًا من أول حفظ بعد الإصلاح.
+  DATA.activityLog = DATA.activityLog.map(e=>
+    (e.snapshot && e.snapshot.activityLog) ? {...e, snapshot: snapshotForActivityLog(e.snapshot)} : e);
   // نُبقي أحدث 5 لقطات كاملة فقط (تفاديًا لتضخيم حجم البيانات المخزَّنة على
   // Firebase) — أي لقطة أقدم من ذلك تُحذف وتبقى بقية الحدث (النص/الوقت) كما هي،
   // فقط بلا إمكانية تراجع منها.
@@ -58,14 +62,18 @@ document.getElementById('adminActivityLog').addEventListener('click', async (e)=
   const timeStr = formatDate(d, {style: 'datetime'});
   const sure = await customConfirm(
     `سيتم استبدال كل بيانات الموسم الحيّة بلقطة محفوظة من قبل الحدث التالي:\n"${entry.action}" (${timeStr})\n\n` +
-    `هذا استبدال كامل (الجولات، الأولوية اليدوية، سجل النشاط) بحالتها وقتها بالضبط — وليس دمجًا جزئيًا — وينعكس فورًا على كل الزوار.\n\n` +
+    `هذا استبدال كامل (الجولات والأولوية اليدوية، ما عدا سجل النشاط) بحالتها وقتها بالضبط — وليس دمجًا جزئيًا — وينعكس فورًا على كل الزوار.\n\n` +
     `هل تبي تتراجع فعلًا؟`,
     {confirmText: iconHTML('undo') + ' تراجع الآن'}
   );
   if(!sure) return;
   btn.disabled = true;
   const restoredAction = entry.action;
-  DATA = JSON.parse(JSON.stringify(entry.snapshot));
+  // اللقطة ما تحمل سجل النشاط (snapshotForActivityLog)، فنبقي السجل الحالي كما هو.
+  const currentLog = DATA.activityLog || [];
+  DATA = snapshotForActivityLog(entry.snapshot);
+  DATA.activityLog = currentLog;
+  DATA.updatedAt = Date.now(); // التراجع يغيّر الأرقام المعروضة، فيتحدّث "آخر تحديث" (مراجعة الزائر 13 ديسمبر)
   const ok = await saveData();
   if(ok) logAdminActivity(`تراجع لحالة قبل: "${restoredAction}"`);
   renderAll();
@@ -805,6 +813,7 @@ document.getElementById('importBackupInput').addEventListener('change', (e)=>{
 
     applyLoadedData(parsed.data);
     applyLoadedPredictions(parsed.predictions || null);
+    DATA.updatedAt = Date.now(); // استعادة نسخة = تغيير فعلي للأرقام المعروضة الآن
 
     const okData = await saveData();
     const okPred = await savePredictions();

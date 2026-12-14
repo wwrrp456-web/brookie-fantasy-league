@@ -1258,6 +1258,40 @@ const asyncDiffTests = (async () => {
   check('ممة: تعادل واحد = نقطة وسلسلة تزيد ولا ممة', [out.standings.draw[0] - out.standings.before[0], out.standings.draw[2] - out.standings.before[2], out.standings.draw[1] > out.standings.before[1]], [0, 1, true]);
 }
 
+// ---------- بيانات الموسم المحفوظة كنص + تضخّم سجل النشاط (إصلاح 14 ديسمبر 2026) ----------
+{
+  const out = vm.runInContext(`(function(){
+    const rounds = [{number:11},{number:12},{number:13}];
+    const asString = normalizeSeasonData(JSON.stringify({rounds}));
+    const withHole = normalizeSeasonData({rounds:[{number:11}, null, {number:13}]});
+    const asObject = normalizeSeasonData({rounds:{0:{number:11}, 2:{number:13}}});
+    const broken = normalizeSeasonData('{not json');
+    function depth(o){ if(o===null||typeof o!=='object') return 0; let m=0; for(const k in o) m=Math.max(m,depth(o[k])); return 1+m; }
+    // محاكاة 12 حفظًا متتاليًا للمنظم بنفس منطق logAdminActivity
+    let data = {rounds:[{number:13, entries:{1:[{gf:1,ga:0}]}}], activityLog:[]};
+    for(let i=0;i<12;i++){
+      const pre = JSON.parse(JSON.stringify(data));
+      data.activityLog.unshift({time:'t', action:'حفظ', snapshot: snapshotForActivityLog(pre)});
+      data.activityLog = data.activityLog.slice(0,5);
+    }
+    // لقطة قديمة متداخلة (قبل الإصلاح) تُنظَّف
+    const legacy = snapshotForActivityLog({rounds:[], activityLog:[{snapshot:{activityLog:[{snapshot:{}}]}}]});
+    return {
+      stringLast: asString && Math.max(...asString.rounds.map(r=>r.number)),
+      holeCount: withHole.rounds.length, objectCount: asObject.rounds.length, broken,
+      depth: depth(data), hasNestedLog: data.activityLog.some(e=>e.snapshot && 'activityLog' in e.snapshot),
+      legacyHasLog: 'activityLog' in legacy,
+    };
+  })()`, context);
+  check('بيانات موسم محفوظة كنص JSON تُقرأ وآخر جولة 13', out.stringLast, 13);
+  check('جولات فيها فراغ (null) تُتجاهل الفراغات', out.holeCount, 2);
+  check('جولات بشكل كائن بمفاتيح رقمية تتحول لقائمة', out.objectCount, 2);
+  check('نص تالف = null (لا تخمين لرقم الجولة)', out.broken, null);
+  check('12 حفظًا متتاليًا: عمق البيانات ثابت تحت حد Firebase (32)', out.depth < 12, true);
+  check('لقطات السجل ما تحمل سجل نشاط داخلها', out.hasNestedLog, false);
+  check('تنظيف لقطة قديمة متداخلة يحذف السجل منها', out.legacyHasLog, false);
+}
+
 // ---------- الخلاصة ----------
 Promise.all([asyncTests, asyncDiffTests, asyncCrestTests]).then(() => {
   console.log(`\n${pass} ✅ / ${fail} ❌`);

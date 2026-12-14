@@ -55,17 +55,25 @@ function renderParticipantProfileInto(box, pid){
   const p = PARTICIPANTS.find(x=>x.id===pid);
   if(!p) return;
   const history = buildParticipantHistory(pid);
+  // التراكمي يبدأ من الرصيد الافتتاحي (الجولتان 1 و2، أو رصيد الالتحاق) فينتهي عند رصيده العام
+  // بالضبط، بدل ما يبدأ من صفر (كان 85 مقابل رصيد 116، مراجعة الزائر 13 ديسمبر).
+  const carry = p.carry || 0;
+  const joinedAfter = (typeof JOINED_AFTER_ROUND !== 'undefined' && JOINED_AFTER_ROUND[pid]) || 0;
+  const openingLabel = joinedAfter >= 3 ? `الرصيد الافتتاحي (عند التحاقه بعد الجولة ${joinedAfter})` : 'الرصيد الافتتاحي (الجولتان 1 و2)';
+  const openingRow = `<tr class="profile-row-opening"><td>${openingLabel}</td><td>—</td><td>${carry}</td></tr>`;
 
   const rowsHTML = history.length
-    ? history.map(h=>{
-        const cls = !h.played ? 'profile-row-nomatch' : h.points===0 ? 'profile-row-mumma' : h.points>=10 ? 'profile-row-great' : '';
+    ? openingRow + history.map(h=>{
+        const joined = joinedBeforeRound(pid, h.number);
+        const cls = !joined || !h.played ? 'profile-row-nomatch' : h.points===0 ? 'profile-row-mumma' : h.points>=10 ? 'profile-row-great' : '';
         return `<tr class="${cls}">
           <td>الجولة ${h.number}</td>
-          <td>${h.played ? h.points : 'بلا مباراة'}</td>
-          <td>${h.cumulative}</td>
+          <td>${historyPointsLabel(pid, h)}</td>
+          <td>${carry + h.cumulative}</td>
         </tr>`;
       }).join('')
     : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">لا جولات بعد</td></tr>`;
+  const avgInfo = participantRoundAverage(pid);
 
   const allBadges = [...computeBadges(), ...computeExtendedBadges()];
   const myBadges = allBadges.filter(b=> b.names.split('، ').includes(p.name));
@@ -81,6 +89,7 @@ function renderParticipantProfileInto(box, pid){
           <thead><tr><th>الجولة</th><th>النقاط</th><th>التراكمي</th></tr></thead>
           <tbody>${rowsHTML}</tbody>
         </table>
+        ${avgInfo ? `<div class="profile-avg-note">${avgInfo.label}</div>` : ''}
       </div>
       <div class="profile-detail-col">
         <div class="profile-col-title">🏅 أوسمته الشخصية</div>

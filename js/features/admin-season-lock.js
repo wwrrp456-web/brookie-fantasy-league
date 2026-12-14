@@ -161,6 +161,7 @@ document.getElementById('startSeasonLockBtn').addEventListener('click', async ()
   DATA.rounds = [];
   DATA.manualPriority = {};
   DATA.nextRoundAt = null;
+  DATA.updatedAt = Date.now();
   const okData = await saveData();
 
   PRED_DATA.entries = {};

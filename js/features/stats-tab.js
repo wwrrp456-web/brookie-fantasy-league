@@ -153,7 +153,12 @@ function renderChart(){
   }
   const top = computeStandings().slice(0,6);
   const colors = ['#16A6EA','#3B9EFF','#3DD47E','#FF6B5E','#C77DFF','#FFA45B'];
-  const W = Math.max(300, 60 + n*70), H = 240, pad = {t:16,r:14,b:26,l:38};
+  // المسافة لكل جولة تتقلص حسب عرض الشاشة (40–70px) فيتسع الرسم بلا تمرير قدر الإمكان على الجوال،
+  // ولا تنزل تحت 40 حتى تبقى تسميات الجولات مقروءة (مراجعة الزائر 13 ديسمبر)
+  // التبويب ممكن يكون مخفيًا وقت الرسم (clientWidth = 0)، فنعتمد عرض الشاشة
+  const avail = (box.clientWidth || Math.min(window.innerWidth || 600, 1100) - 32) - 20;
+  const perRound = Math.max(40, Math.min(70, (avail - 60) / Math.max(n, 1)));
+  const W = Math.max(300, Math.round(60 + n*perRound)), H = 240, pad = {t:16,r:14,b:26,l:38};
 
   const series = top.map(s=>{
     const pts = [];

@@ -80,7 +80,8 @@ function capturePreRefreshState(){
   _prevStandings = computeStandings().map(s=>({id:s.id,name:s.name,total:s.total}));
   _prevRoundCount = DATA.rounds.length;
 }
-function renderRefreshSummary(){
+function renderRefreshSummary(opts){
+  const live = !!(opts && opts.live);
   const box = document.getElementById('refreshSummaryBox');
   const bannerBox = document.getElementById('newRoundBannerBox');
   if(!box || !bannerBox) return;
@@ -102,15 +103,18 @@ function renderRefreshSummary(){
     if(!prev) return;
     const prevRank = _prevStandings.findIndex(x=>x.id===s.id)+1;
     const curRank = i+1;
-    if(prevRank !== curRank){
-      const dir = curRank < prevRank ? iconHTML('arrow-up') : iconHTML('arrow-down');
-      changes.push(`${dir} <b>${s.name}</b>: من ${prevRank} إلى ${curRank}`);
+    const parts = [];
+    if(prev.total !== s.total) parts.push(`الرصيد من ${prev.total} إلى ${s.total}`);
+    if(prevRank !== curRank) parts.push(`المركز من ${prevRank} إلى ${curRank}`);
+    if(parts.length){
+      const dir = curRank < prevRank ? iconHTML('arrow-up') : curRank > prevRank ? iconHTML('arrow-down') : iconHTML('refresh');
+      changes.push(`${dir} <b>${escapeHtml(s.name)}</b>: ${parts.join('، و')}`);
     }
   });
   if(!changes.length){ box.innerHTML=''; return; }
   box.innerHTML = `
     <div class="refresh-summary">
-      <div class="refresh-summary-title">${iconHTML('chart-bar')} ما تغيّر بعد التحديث</div>
+      <div class="refresh-summary-title">${iconHTML('chart-bar')} ${live ? 'تحدّثت النتائج الآن من المنظّم، وهذا ما تغيّر' : 'ما تغيّر بعد التحديث'}</div>
       ${changes.map(c=>`<div class="refresh-summary-row">${c}</div>`).join('')}
     </div>`;
 }
@@ -143,7 +147,7 @@ function buildSmartProfile(pid){
   return `<div style="font-size:0.84rem;line-height:1.85;color:var(--text2);">
     <span>${style}</span> &nbsp;·&nbsp; <span>${trendTxt}</span><br>
     <span style="color:var(--gold-light);">${grade}</span>
-    <span style="color:var(--muted);font-size:0.78rem;margin-right:6px;">| معدل ${avg.toFixed(1)} | ثبات ±${std.toFixed(1)}</span>
+    <span style="color:var(--muted);font-size:0.78rem;margin-right:6px;">| ${(participantRoundAverage(pid)||{label:'معدل ' + avg.toFixed(1)}).label} | ثبات ±${std.toFixed(1)}</span>
   </div>`;
 }
 
@@ -215,7 +219,7 @@ function renderStandings(){
       <th class="col-move">±</th>
       <th class="col-team">المشارك</th>
       <th class="col-sec">ممة</th>
-      <th class="col-sec">جديد</th>
+      <th class="col-sec" title="مجموع نقاط الجولات المسجّلة من الجولة 3، فوق الرصيد الافتتاحي للجولتين 1 و2">منذ ج3</th>
       <th class="col-score">الرصيد</th>
       <th class="col-toggle"></th>
     </tr></thead><tbody>`;
@@ -260,9 +264,9 @@ function renderStandings(){
               let cls = !h.played ? 'no-match' : h.points===0 ? 'mumma' : h.points===mx ? 'hi' : '';
               return `<div class="quick-hist-pill ${cls}" title="الجولة ${h.number}${h.played?'':' — بلا مباراة'}">${h.played ? h.points : '–'}</div>`;
             }).join('');
-            const avg = hist.length ? Math.round(hist.reduce((a,h)=>a+h.points,0)/hist.length*10)/10 : 0;
+            const ra = participantRoundAverage(s.id);
             return `<div>
-              <div class="quick-hist-mini-label">آخر ${formatCount(last5.length,'جولة')} · معدل الموسم: ${avg}</div>
+              <div class="quick-hist-mini-label">آخر ${formatCount(last5.length,'جولة')}${ra ? ' · ' + ra.label : ''}</div>
               <div class="quick-hist">${pills}</div>
             </div>`;
           })()}
@@ -281,7 +285,7 @@ function renderStandings(){
                 ? `<tr><td>الجولة 2</td><td colspan="2" style="color:var(--c-text-3);">لم يلتحق بعد بالمسابقة</td></tr>
                    <tr><td>الرصيد الافتتاحي</td><td>${s.carry}</td><td>${s.carry}</td></tr>`
                 : `<tr><td>الجولة 2</td><td>${s.carry - (ROUND1_POINTS[s.id]||0)}</td><td>${s.carry}</td></tr>`}
-              ${buildParticipantHistory(s.id).map(h=>`<tr><td>الجولة ${h.number}</td><td>${h.played ? h.points + (h.points===0?' <span class="mumma">ممة</span>':'') : '<span class="no-match-label">بلا مباراة</span>'}</td><td>${s.carry + h.cumulative}</td></tr>`).join('')}
+              ${buildParticipantHistory(s.id).map(h=>`<tr><td>الجولة ${h.number}</td><td>${historyPointsLabel(s.id, h)}</td><td>${s.carry + h.cumulative}</td></tr>`).join('')}
             </tbody>
           </table>
         </div>
@@ -295,9 +299,10 @@ function renderStandings(){
     <div class="legend-item"><span class="legend-swatch" style="background:var(--c-brand);"></span>منطقة المطاردة</div>
     <div class="legend-item"><span class="legend-swatch" style="background:var(--c-down);"></span>المراكز الأخيرة</div>
   </div>`;
-  if(!hasRounds){
-    html += '<p style="color:var(--muted);font-size:0.78rem;margin:10px 2px 0;">النقاط الحالية من كشف المطابقة المعتمد. عمود «جديد» يبدأ بالتحرك مع أول جولة تُسجَّل.</p>';
-  }
+  // «منذ ج3» كان اسمه «جديد» وبدا مضللًا (+85 مقابل رصيد 116)، فصار الاسم يذكر فترته وتحته شرح دائم (مراجعة الزائر 13 ديسمبر)
+  html += hasRounds
+    ? '<p class="table-note">«منذ ج3» = مجموع نقاط الجولات من الجولة 3 حتى آخر جولة. والرصيد = الرصيد الافتتاحي (الجولتان 1 و2) + «منذ ج3».</p>'
+    : '<p class="table-note">النقاط الحالية من كشف المطابقة المعتمد. عمود «منذ ج3» يبدأ بالتحرك مع أول جولة تُسجَّل.</p>';
   box.innerHTML = html;
   if(!box.dataset.rowTap){ box.dataset.rowTap = '1'; box.addEventListener('click', onStandingsRowTap); }
 

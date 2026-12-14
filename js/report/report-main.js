@@ -21,20 +21,73 @@ document.querySelectorAll('.tabs button').forEach(btn=>{
 });
 
 // ---------- تحديد رقم الجولة المستهدفة (نفس منطق getCurrentRoundNumber+1 في الموقع الرئيسي) ----------
+// صفحة التقارير ما تحمّل rounds-seed.js، فـCURRENT_BASE_ROUND غير معرّف هنا.
+// لا نستخدمه أبدًا (كان سبب تعليق الصفحة على "جارٍ التحميل")، وبدل التخمين نعرض
+// رسالة واضحة، عشان ما تروح التقارير لجولة غلط بصمت.
+// حالة تحديد الجولة: loading ← ready أو failed. القراءة لها مهلة 10 ثوانٍ، وعند الفشل
+// يظهر زر "إعادة المحاولة" بدل التحميل الأبدي (مذكرة التشخيص 14 ديسمبر، البند 4).
+let targetRoundState = 'loading';
+const ROUND_LOAD_TIMEOUT_MS = 10000;
+let liveListenersStarted = false;
+
+function withTimeout(promise, ms){
+  return Promise.race([
+    promise,
+    new Promise((_, reject)=> setTimeout(()=> reject(new Error('انتهت مهلة قراءة بيانات الموسم')), ms)),
+  ]);
+}
+
+function renderRoundChips(text, showRetry){
+  ['targetRoundChip', 'targetRoundChipPoints'].forEach(id=>{
+    const chip = document.getElementById(id);
+    if(!chip) return;
+    chip.textContent = text;
+    const holder = chip.parentElement;
+    let retry = holder.querySelector('.round-retry-btn');
+    if(showRetry && !retry){
+      retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'btn round-retry-btn';
+      retry.textContent = 'إعادة المحاولة';
+      retry.addEventListener('click', loadTargetRound);
+      holder.appendChild(retry);
+    }else if(!showRetry && retry){
+      retry.remove();
+    }
+  });
+}
+
 async function loadTargetRound(){
+  targetRoundState = 'loading';
+  targetRound = null;
+  renderRoundChips('جارٍ التحميل...', false);
   try{
-    const snap = await db.ref('brookie/brookie-fantasy-s2-data').get();
-    const data = snap.exists() ? snap.val() : null;
-    const rounds = (data && Array.isArray(data.rounds)) ? data.rounds : [];
-    const last = rounds.length ? Math.max(...rounds.map(r=>r.number)) : CURRENT_BASE_ROUND;
-    targetRound = last + 1;
+    const snap = await withTimeout(db.ref('brookie/brookie-fantasy-s2-data').get(), ROUND_LOAD_TIMEOUT_MS);
+    const parsed = normalizeSeasonData(snap.exists() ? snap.val() : null);
+    if(!parsed || !parsed.rounds.length) throw new Error('لا توجد جولات مقروءة في بيانات الموسم');
+    targetRound = Math.max(...parsed.rounds.map(r=>Number(r.number))) + 1;
   }catch(e){
-    targetRound = CURRENT_BASE_ROUND + 1; // تقدير احتياطي لو تعذّرت القراءة
+    console.error('تعذّر تحديد رقم الجولة:', e);
+    targetRound = null;
+    targetRoundState = 'failed';
+    renderRoundChips('تعذّر تحديد الجولة', true);
+    return;
   }
-  const label = `الجولة ${targetRound}`;
-  document.getElementById('targetRoundChip').textContent = label;
-  document.getElementById('targetRoundChipPoints').textContent = label;
-  startLiveListeners();
+  targetRoundState = 'ready';
+  renderRoundChips(`الجولة ${targetRound}`, false);
+  if(!liveListenersStarted){ liveListenersStarted = true; startLiveListeners(); }
+}
+
+function roundNotReadyMessage(){
+  return targetRoundState === 'failed'
+    ? 'تعذّر تحديد رقم الجولة، فما نقدر نرسل الحين. اضغط «إعادة المحاولة» فوق أو حدّث الصفحة.'
+    : 'لسه جارٍ تحديد رقم الجولة، حاول بعد ثانية.';
+}
+
+// عدد الأندية من مصدر البيانات نفسه لا رقم ثابت (كان «الـ27» والفعلي 32، مراجعة الزائر 13 ديسمبر)
+{
+  const n = document.getElementById('clubsCountNote');
+  if(n) n.textContent = formatCount(CLUBS.length, 'نادٍ');
 }
 
 // ---------- تعبئة القوائم ----------
@@ -176,7 +229,7 @@ document.getElementById('submitMatchBtn').addEventListener('click', async ()=>{
     return;
   }
   if(targetRound===null){
-    msg.innerHTML = '<div class="status-msg err">لسه جارٍ تحديد رقم الجولة، حاول بعد ثانية.</div>';
+    msg.innerHTML = `<div class="status-msg err">${roundNotReadyMessage()}</div>`;
     return;
   }
 
@@ -235,7 +288,7 @@ document.getElementById('submitPointsBtn').addEventListener('click', async ()=>{
     return;
   }
   if(targetRound===null){
-    msg.innerHTML = '<div class="status-msg err">لسه جارٍ تحديد رقم الجولة، حاول بعد ثانية.</div>';
+    msg.innerHTML = `<div class="status-msg err">${roundNotReadyMessage()}</div>`;
     return;
   }
 

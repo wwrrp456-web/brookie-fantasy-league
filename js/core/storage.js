@@ -8,6 +8,34 @@ async function loadAdminPin(){
 
 let DATA = {rounds:[]};
 
+// ---------- تطبيع بيانات الموسم كما تُقرأ من Firebase ----------
+// القيمة المحفوظة قد تكون نصًا (المحاولة الثانية في saveData تحفظ JSON نصيًا لو
+// رفض Firebase الكائن)، و rounds قد تعود كائنًا بمفاتيح رقمية أو مصفوفة فيها null
+// لو صار فيها فراغ. صفحة التقارير كانت تفترض مصفوفة سليمة دائمًا فتعلق على
+// "جارٍ التحميل" (إصلاح 14 ديسمبر 2026). ترجع {data, rounds} أو null لو تعذّر التفسير.
+function normalizeSeasonData(raw){
+  let data = raw;
+  if(typeof data === 'string'){
+    try{ data = JSON.parse(data); }catch(e){ return null; }
+  }
+  if(!data || typeof data !== 'object') return null;
+  let rounds = data.rounds;
+  if(rounds && typeof rounds === 'object' && !Array.isArray(rounds)) rounds = Object.values(rounds);
+  if(!Array.isArray(rounds)) rounds = [];
+  rounds = rounds.filter(r=> r && typeof r === 'object' && Number.isFinite(Number(r.number)));
+  return {data, rounds};
+}
+
+// لقطة سجل نشاط المنظم = نسخة من DATA *بدون* سجل النشاط نفسه. كانت اللقطة تحمل
+// السجل القديم بلقطاته، فتتداخل البيانات وتتضاعف مع كل حفظ حتى تتجاوز حد عمق
+// Firebase (32 مستوى)، فيرفض الحفظ العادي ويُحفظ الموسم كنص (سبب تعطّل صفحة
+// التقارير بعد تعديلات الجولة 13، 14 ديسمبر 2026).
+function snapshotForActivityLog(data){
+  if(!data || typeof data !== 'object') return data;
+  const {activityLog, ...rest} = data;
+  return JSON.parse(JSON.stringify(rest));
+}
+
 // ---------- Storage ----------
 let storageAvailable = true;
 let _fbDb = null;
@@ -152,13 +180,21 @@ async function savePredictions(){
 // إدخال الجولة (roundFormBox) لأن renderAll() لا يعيد بناءه إطلاقًا — فلو
 // كان المنظم يملأ نموذجًا حاليًا، وصول تحديث آخر أثناء ذلك لا يمسح ما كتبه.
 let _realtimeSyncStarted = false;
+let _liveSyncPrimed = false;
 function startRealtimeSync(){
   if(_realtimeSyncStarted) return;
   try{
     const db = _fbInit();
     db.ref('brookie/' + STORAGE_KEY).on('value', snap=>{
+      // أول استدعاء = نفس البيانات المحمّلة. بعده، أي تغيّر في الجولات (تعديل من المنظّم
+      // والصفحة مفتوحة) يُعرض بملخص "ما تغيّر" بدل ما تتبدل الأرقام بصمت (مراجعة الزائر 13 ديسمبر).
+      const before = _liveSyncPrimed ? JSON.stringify(DATA.rounds || []) : null;
+      if(before !== null && typeof capturePreRefreshState === 'function') capturePreRefreshState();
       applyLoadedData(snap.exists() ? snap.val() : null);
-      scheduleRenderAll();
+      const changed = before !== null && before !== JSON.stringify(DATA.rounds || []);
+      _liveSyncPrimed = true;
+      scheduleRenderAll(changed && typeof renderRefreshSummary === 'function'
+        ? ()=> renderRefreshSummary({live: true}) : undefined);
     }, err=>{ console.warn('انقطعت المزامنة اللحظية لبيانات الجولات:', err); });
 
     db.ref('brookie/' + PRED_STORAGE_KEY).on('value', snap=>{

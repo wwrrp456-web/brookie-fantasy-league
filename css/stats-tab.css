@@ -1,6 +1,9 @@
 /* تبويب الإحصائيات: كفاءة/خريطة الأندية، الرادار، السباق، حاسبة ماذا لو، المواجهة المباشرة */
   /* قفزة سريعة أعلى التبويب — شريط أفقي قابل للتمرير بعدد أقسام التبويب الطويل */
-  .stats-quick-nav{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px;}
+  /* شرائح أقسام الإحصائيات: تمرير بالسحب مقصود بلا شريط تمرير ظاهر، مع تلاشٍ عند الحافة يدل على المزيد (مراجعة الزائر 13 ديسمبر) */
+  .stats-quick-nav{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to left, transparent 0, black 28px);mask-image:linear-gradient(to left, transparent 0, black 28px);}
+  .stats-quick-nav::-webkit-scrollbar{display:none;}
   .stats-quick-nav-chip{flex:0 0 auto;background:var(--paper);border:1px solid var(--line);color:var(--text2);border-radius:20px;padding:6px 12px;font-size:0.76rem;font-weight:700;white-space:nowrap;cursor:pointer;font-family:inherit;}
   .stats-quick-nav-chip:hover{background:var(--cream);}
 
@@ -28,6 +31,11 @@
 
   /* خريطة الممات */
   .death-map{overflow-x:auto;margin:12px 0 22px;}
+  /* الجداول والرسم اللي تكبر مع الجولات: تمرير أفقي مقصود بشريط رفيع منسّق، وعمود المشارك مثبّت */
+  .death-map,.chart-wrap{scrollbar-width:thin;scrollbar-color:var(--c-border-strong) transparent;}
+  .death-map::-webkit-scrollbar,.chart-wrap::-webkit-scrollbar{height:6px;}
+  .death-map::-webkit-scrollbar-thumb,.chart-wrap::-webkit-scrollbar-thumb{background:var(--c-border-strong);border-radius:999px;}
+  .death-map td:first-child,.death-map th:first-child{position:sticky;inset-inline-start:0;background:var(--c-surface-1);z-index:1;}
   .death-map table{width:100%;border-collapse:collapse;font-size:0.75rem;min-width:480px;}
   .death-map th{background:var(--paper);color:var(--muted);font-weight:700;padding:5px 8px;text-align:center;border-bottom:2px solid var(--line);}
   .death-map td{padding:4px 6px;text-align:center;border-bottom:1px dotted var(--line);}
