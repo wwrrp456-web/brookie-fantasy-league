@@ -4,6 +4,15 @@
   .stats-quick-nav{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px;scrollbar-width:none;
     -webkit-mask-image:linear-gradient(to left, transparent 0, black 28px);mask-image:linear-gradient(to left, transparent 0, black 28px);}
   .stats-quick-nav::-webkit-scrollbar{display:none;}
+  .stats-quick-nav-hint{display:none;font-size:0.72rem;color:var(--muted);margin:-4px 2px 8px;}
+  /* الجوال: تمرير مع تلميح ظاهر. والشاشات الأعرض: كل الأزرار ظاهرة على أسطر بلا تمرير ولا تلاشٍ */
+  @media (max-width:599px){
+    .stats-quick-nav-hint{display:block;}
+    .quick-nav-swiped .stats-quick-nav-hint{display:none;}
+  }
+  @media (min-width:600px){
+    .stats-quick-nav{flex-wrap:wrap;overflow-x:visible;-webkit-mask-image:none;mask-image:none;}
+  }
   .stats-quick-nav-chip{flex:0 0 auto;background:var(--paper);border:1px solid var(--line);color:var(--text2);border-radius:20px;padding:6px 12px;font-size:0.76rem;font-weight:700;white-space:nowrap;cursor:pointer;font-family:inherit;}
   .stats-quick-nav-chip:hover{background:var(--cream);}
 

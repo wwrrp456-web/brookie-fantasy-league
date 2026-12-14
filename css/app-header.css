@@ -20,7 +20,7 @@ header.app-header p{font-size:var(--fs-xs);font-weight:600;margin:0;letter-spaci
 header.app-header .champion-crown{position:static;font-size:1.3rem;animation:none;}
 .header-actions{display:flex;align-items:center;gap:var(--sp-1);flex:none;}
 /* relative: مرجع زر تفعيل التنبيه الصغير (كان static فيتموضع على حافة الصفحة اليسرى، مراجعة الزائر 13 ديسمبر) */
-.header-actions .notif-center{position:relative;}
+.header-actions .notif-center{position:relative;top:auto;left:auto;}
 .header-actions .notif-perm-btn{bottom:-6px;inset-inline-end:-6px;color:var(--c-text-2);}
 .notif-perm-btn svg{width:12px;height:12px;}
 header.app-header .champion-crown svg{width:22px;height:22px;}
@@ -31,6 +31,9 @@ header.app-header .champion-crown svg{width:22px;height:22px;}
 }
 .icon-btn svg,.notif-bell-btn svg,.tab-more svg{width:20px;height:20px;}
 .notif-bell-btn .notif-count{top:-6px;inset-inline-end:-6px;}
+/* «ساهم بالبيانات»: أيقونة + نص ظاهر، والمختصر «ساهم» على الجوال الضيق (مذكرة 14 ديسمبر) */
+.icon-btn.contribute-btn{width:auto;display:inline-flex;align-items:center;gap:6px;padding-inline:12px;font-size:var(--fs-xs);font-weight:700;white-space:nowrap;}
+.contribute-label-short{display:none;}
 .header-actions .notif-dropdown{top:48px;left:0;inset-inline-start:auto;}
 
 /* الجوال (001-P1): العنوان كامل بلا قص ولا تغطية على 360 و390: أيقونات 36px، والتاج مخفي (الشريط تحته يذكر الحامل)، والخط أصغر قليلًا */
@@ -39,6 +42,9 @@ header.app-header .champion-crown svg{width:22px;height:22px;}
   header.app-header .champion-crown{display:none;}
   .icon-btn,.header-actions .notif-bell-btn{width:36px;height:36px;}
   .icon-btn svg,.notif-bell-btn svg{width:18px;height:18px;}
+  .icon-btn.contribute-btn{padding-inline:9px;gap:4px;}
+  .contribute-label-full{display:none;}
+  .contribute-label-short{display:inline;}
   header.app-header h1{font-size:var(--fs-sm);}
   header.app-header p{font-size:11px;}
 }

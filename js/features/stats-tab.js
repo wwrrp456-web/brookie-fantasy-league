@@ -13,7 +13,10 @@ function renderStatsQuickNav(){
   box.innerHTML = `<div class="stats-quick-nav">${titles.map((el,i)=>{
     const id = el.id || (el.id = `statsSection_${i}`);
     return `<button type="button" class="stats-quick-nav-chip" data-target="${id}">${el.textContent}</button>`;
-  }).join('')}</div>`;
+  }).join('')}</div><div class="stats-quick-nav-hint">اسحب الشريط لعرض بقية الأقسام</div>`;
+  // تلميح السحب يظهر على الجوال فقط (CSS)، ويختفي بعد أول سحب (مذكرة 14 ديسمبر)
+  const nav = box.querySelector('.stats-quick-nav');
+  if(nav) nav.addEventListener('scroll', ()=> box.classList.add('quick-nav-swiped'), {once:true, passive:true});
   box.querySelectorAll('.stats-quick-nav-chip').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       const target = document.getElementById(btn.dataset.target);
@@ -594,39 +597,35 @@ function renderDeathMap(){
   if(!box) return;
   if(!DATA.rounds.length){ box.innerHTML=''; return; }
 
-  const histMap = getAllParticipantsRoundsHistory();
+  // من نفس مصدر عدّاد الترتيب (isMummaRound على DATA.rounds): كانت الخريطة تقرأ h.number من
+  // سجل رقمه بخاصية round، فتطلع كل الخلايا «لا بيانات» وصف ممات الجولة أصفارًا (مذكرة 14 ديسمبر)
   const rounds = DATA.rounds.slice().sort((a,b)=>a.number-b.number);
-  const roundNums = rounds.map(r=>r.number);
+  const statsByRound = rounds.map(r=>computeRoundStats(r));
+  const cellOf = (p, r, i)=>{
+    if(typeof joinedBeforeRound === 'function' && !joinedBeforeRound(p.id, r.number)) return 'joined';
+    if(!round_has_entries(r, p.id)) return 'nomatch';
+    return isMummaRound(r, p.id, statsByRound[i]) ? 'dead' : 'alive';
+  };
+  const mumCountOf = p=> rounds.filter((r,i)=>cellOf(p, r, i)==='dead').length;
 
   // ترتيب المشاركين بحسب عدد الممات تصاعديًا (الأقل ممات أولًا)
-  const sorted = PARTICIPANTS.slice().sort((a,b)=>{
-    const ma = histMap[a.id].filter(r=>r.points===0).length;
-    const mb = histMap[b.id].filter(r=>r.points===0).length;
-    return ma - mb;
-  });
+  const sorted = PARTICIPANTS.slice().sort((a,b)=> mumCountOf(a) - mumCountOf(b));
 
   let html = '<h2 class="section-title" style="margin-top:22px;">💀 خريطة الممات</h2>';
   html += '<div class="death-map" tabindex="0" role="region" aria-label="خريطة الممّات"><table>';
   html += '<tr><th>المشارك</th>';
-  roundNums.forEach(n=> html+=`<th title="الجولة ${n}">${n}</th>`);
+  rounds.forEach(r=> html+=`<th title="الجولة ${r.number}">${r.number}</th>`);
   html += '<th>المجموع</th></tr>';
 
   sorted.forEach(p=>{
-    const hist = histMap[p.id];
-    const histByRound = {};
-    hist.forEach(h=> histByRound[h.number]=h.points);
-    const mumCount = hist.filter(h=>h.points===0).length;
-
+    const mumCount = mumCountOf(p);
     html += `<tr><td>${p.name}</td>`;
-    roundNums.forEach(n=>{
-      const pts = histByRound[n];
-      if(pts === undefined){
-        html += `<td class="dm-none empty-cell" title="لا بيانات لهذه الجولة"></td>`;
-      } else if(pts === 0){
-        html += `<td class="dm-dead">☠️</td>`;
-      } else {
-        html += `<td class="dm-alive">✓</td>`;
-      }
+    rounds.forEach((r,i)=>{
+      const c = cellOf(p, r, i);
+      if(c === 'joined') html += `<td class="dm-none empty-cell" title="لم يلتحق بعد"></td>`;
+      else if(c === 'nomatch') html += `<td class="dm-none empty-cell" title="بلا مباراة"></td>`;
+      else if(c === 'dead') html += `<td class="dm-dead" title="ممة في الجولة ${r.number}">☠️</td>`;
+      else html += `<td class="dm-alive">✓</td>`;
     });
     const totCls = mumCount===0 ? 'dm-zero-cell' : 'dm-total-cell';
     html += `<td class="${totCls}">${mumCount===0?'🧊':mumCount}</td>`;
@@ -635,12 +634,8 @@ function renderDeathMap(){
 
   // صف المجموع
   html += '<tr style="border-top:2px solid var(--line);"><td style="color:var(--muted);font-size:0.72rem;">ممات الجولة</td>';
-  roundNums.forEach(n=>{
-    const count = PARTICIPANTS.filter(p=>{
-      const hist = histMap[p.id];
-      const h = hist.find(x=>x.number===n);
-      return h && h.points===0;
-    }).length;
+  rounds.forEach((r,i)=>{
+    const count = PARTICIPANTS.filter(p=> cellOf(p, r, i)==='dead').length;
     html += `<td style="font-size:0.72rem;color:${count>0?'var(--coral)':'var(--muted)'}">${count}</td>`;
   });
   html += '<td></td></tr>';
