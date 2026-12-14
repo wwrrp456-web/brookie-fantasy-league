@@ -69,6 +69,7 @@
     display:inline-block;background:rgba(122,82,238,0.16);border:1px solid rgba(122,82,238,0.4);
     color:var(--gold);font-weight:800;font-size:0.8rem;padding:5px 12px;border-radius:20px;margin-bottom:14px;
   }
+  .round-retry-btn{width:auto;display:inline-block;margin:0 8px 14px;padding:5px 14px;font-size:0.8rem;}
 
   .live-list{margin-top:6px;}
   .live-row{

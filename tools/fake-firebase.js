@@ -125,7 +125,9 @@
           const child = makeRef(parts.concat([key]));
           const p = (v === undefined) ? Promise.resolve() : child.set(v);
           // نفس سلوك Firebase: الـref يرجع فورًا وهو أيضًا thenable
-          child.then = (res, rej) => p.then(() => res(child), rej);
+          // يُحل بـref عادي (غير thenable)، مثل Firebase. الحل بـchild نفسه كان يدخل
+          // await في حلقة لا نهائية ويجمّد الصفحة (اكتُشف في اختبار إرسال التقارير، 14 ديسمبر)
+          child.then = (res, rej) => p.then(() => res(makeRef(parts.concat([key]))), rej);
           child.catch = rej => p.catch(rej);
           return child;
         },
