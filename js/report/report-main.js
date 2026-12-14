@@ -84,6 +84,12 @@ function roundNotReadyMessage(){
     : 'لسه جارٍ تحديد رقم الجولة، حاول بعد ثانية.';
 }
 
+// عدد الأندية من مصدر البيانات نفسه لا رقم ثابت (كان «الـ27» والفعلي 32، مراجعة الزائر 13 ديسمبر)
+{
+  const n = document.getElementById('clubsCountNote');
+  if(n) n.textContent = formatCount(CLUBS.length, 'نادٍ');
+}
+
 // ---------- تعبئة القوائم ----------
 const clubSelect = document.getElementById('clubSelect');
 CLUBS.forEach(c=>{

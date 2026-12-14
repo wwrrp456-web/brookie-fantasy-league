@@ -33,6 +33,8 @@
   }
   header h1{margin:0;font-size:1.25rem;font-weight:800;}
   header p{margin:6px 0 0;color:var(--gold-light);font-size:0.85rem;font-weight:500;}
+  .back-home-link{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:inherit;font-size:0.8rem;font-weight:700;text-decoration:none;padding:5px 12px;border:1px solid rgba(255,255,255,0.35);border-radius:999px;}
+  .back-home-link:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
 
   .tabs{display:flex;background:var(--ink);border-bottom:3px solid var(--gold);}
   .tabs button{

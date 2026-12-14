@@ -131,17 +131,18 @@ function renderSeasonStory(){
 
   // ---- فصل 5: الممات والثبات ----
   const zeroMum = PARTICIPANTS.filter(p=>histMap[p.id].length>=2 && histMap[p.id].every(h=>h.points>0));
-  let mostMumPid=null, mostMumVal=0;
-  PARTICIPANTS.forEach(p=>{
-    const m=histMap[p.id].filter(h=>h.points===0).length;
-    if(m>mostMumVal){mostMumVal=m;mostMumPid=p.id;}
-  });
+  // «الأكثر ممات» من عدّاد الترتيب نفسه (mummaCount) ومع مراعاة التعادل: كانت تأخذ أول
+  // مشارك فقط من عدّ مختلف، فتذكر أبو يحيى وحده مع إن محمد عثمان عنده نفس العدد (مراجعة الزائر 13 ديسمبر)
+  const mostMumVal = st.reduce((m,s)=>Math.max(m, s.mummaCount||0), 0);
+  const mostMumNames = mostMumVal > 0 ? st.filter(s=>(s.mummaCount||0)===mostMumVal).map(s=>s.name) : [];
   let chap5='';
   if(zeroMum.length){
     chap5 += `${hl(zeroMum.map(p=>p.name).join(' و'))} ${zeroMum.length>1?'يحافظون':'يحافظ'} على سجل نظيف — بلا ممات حتى الآن 🧊. `;
   }
-  if(mostMumPid && mostMumVal>0){
-    chap5 += `في المقابل، ${hl(name(mostMumPid))} يحمل ثقل ${hl(formatCount(mostMumVal, 'ممة', {case: 'acc'}))} — الأكثر في الموسم.`;
+  if(mostMumNames.length === 1){
+    chap5 += `في المقابل، ${hl(mostMumNames[0])} يحمل ثقل ${hl(formatCount(mostMumVal, 'ممة', {case: 'acc'}))} — الأكثر في الموسم.`;
+  }else if(mostMumNames.length > 1){
+    chap5 += `في المقابل، ${pickForm(mostMumNames.length, {one:'يتصدر', two:'يتقاسم', many:'يتقاسم'})} ${hl(formatList(mostMumNames, {max: 4}))} صدارة الممّات ${hl(arBaPrefix(formatCount(mostMumVal, 'ممة', {case: 'acc'})))} لكل ${pickForm(mostMumNames.length, {one:'منه', two:'منهما', many:'منهم'})}.`;
   }
 
   // ---- فصل 6: نهاية الموسم المتوقعة ----

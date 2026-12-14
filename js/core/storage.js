@@ -180,13 +180,21 @@ async function savePredictions(){
 // إدخال الجولة (roundFormBox) لأن renderAll() لا يعيد بناءه إطلاقًا — فلو
 // كان المنظم يملأ نموذجًا حاليًا، وصول تحديث آخر أثناء ذلك لا يمسح ما كتبه.
 let _realtimeSyncStarted = false;
+let _liveSyncPrimed = false;
 function startRealtimeSync(){
   if(_realtimeSyncStarted) return;
   try{
     const db = _fbInit();
     db.ref('brookie/' + STORAGE_KEY).on('value', snap=>{
+      // أول استدعاء = نفس البيانات المحمّلة. بعده، أي تغيّر في الجولات (تعديل من المنظّم
+      // والصفحة مفتوحة) يُعرض بملخص "ما تغيّر" بدل ما تتبدل الأرقام بصمت (مراجعة الزائر 13 ديسمبر).
+      const before = _liveSyncPrimed ? JSON.stringify(DATA.rounds || []) : null;
+      if(before !== null && typeof capturePreRefreshState === 'function') capturePreRefreshState();
       applyLoadedData(snap.exists() ? snap.val() : null);
-      scheduleRenderAll();
+      const changed = before !== null && before !== JSON.stringify(DATA.rounds || []);
+      _liveSyncPrimed = true;
+      scheduleRenderAll(changed && typeof renderRefreshSummary === 'function'
+        ? ()=> renderRefreshSummary({live: true}) : undefined);
     }, err=>{ console.warn('انقطعت المزامنة اللحظية لبيانات الجولات:', err); });
 
     db.ref('brookie/' + PRED_STORAGE_KEY).on('value', snap=>{

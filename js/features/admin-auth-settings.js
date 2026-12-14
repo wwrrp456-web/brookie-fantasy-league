@@ -73,6 +73,7 @@ document.getElementById('adminActivityLog').addEventListener('click', async (e)=
   const currentLog = DATA.activityLog || [];
   DATA = snapshotForActivityLog(entry.snapshot);
   DATA.activityLog = currentLog;
+  DATA.updatedAt = Date.now(); // التراجع يغيّر الأرقام المعروضة، فيتحدّث "آخر تحديث" (مراجعة الزائر 13 ديسمبر)
   const ok = await saveData();
   if(ok) logAdminActivity(`تراجع لحالة قبل: "${restoredAction}"`);
   renderAll();
@@ -812,6 +813,7 @@ document.getElementById('importBackupInput').addEventListener('change', (e)=>{
 
     applyLoadedData(parsed.data);
     applyLoadedPredictions(parsed.predictions || null);
+    DATA.updatedAt = Date.now(); // استعادة نسخة = تغيير فعلي للأرقام المعروضة الآن
 
     const okData = await saveData();
     const okPred = await savePredictions();

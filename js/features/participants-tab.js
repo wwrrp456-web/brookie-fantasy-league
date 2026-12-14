@@ -24,6 +24,27 @@ function handleParticipantHash(){
 // الجولات التي لعب فيها المشارك فعليًا فقط (للإحصاءات: متوسط، ممات، سلاسل) — جولة بلا مباراة لا تدخل فيها
 function buildPlayedHistory(pid){ return buildParticipantHistory(pid).filter(h=>h.played); }
 
+// جولة قبل التحاق المشارك (مثل لطفي: التحق بعد الجولة 4) — تُعرض «لم يلتحق بعد» لا «بلا مباراة»
+function joinedBeforeRound(pid, roundNumber){
+  return roundNumber > ((typeof JOINED_AFTER_ROUND !== 'undefined' && JOINED_AFTER_ROUND[pid]) || 0);
+}
+function historyPointsLabel(pid, h){
+  if(!joinedBeforeRound(pid, h.number)) return '<span class="no-match-label">لم يلتحق بعد</span>';
+  if(!h.played) return '<span class="no-match-label">بلا مباراة</span>';
+  return h.points + (h.points === 0 ? ' <span class="mumma">ممة</span>' : '');
+}
+
+// المعدل الموحّد لكل مكان (ملف المشارك، والتحليل الذكي، والصف الموسّع): نقاط الجولات
+// اللي لعبها فعلًا بعد التحاقه، مع فترتها، عشان ما تختلف الأرقام بين الأماكن (مراجعة الزائر 13 ديسمبر).
+function participantRoundAverage(pid){
+  const played = buildPlayedHistory(pid).filter(h=>joinedBeforeRound(pid, h.number));
+  if(!played.length) return null;
+  const avg = Math.round(played.reduce((a,h)=>a+h.points,0) / played.length * 10) / 10;
+  const from = played[0].number, to = played[played.length-1].number;
+  return {avg, count: played.length, from, to,
+    label: `معدل الجولات ${from}–${to}: ${avg} (${formatCount(played.length, 'جولة')} لعبها)`};
+}
+
 function buildParticipantHistory(pid){
   const p = PARTICIPANTS.find(x=>x.id===pid);
   let cum = 0;

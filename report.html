@@ -17,6 +17,7 @@
 <header>
   <h1><span class="ic" data-icon="trophy"></span> دوري بروكي الفانتازي</h1>
   <p>ساهم ببيانات الجولة — تجربة مؤقتة</p>
+  <a href="index.html" class="back-home-link"><span class="ic" data-icon="arrow-right"></span> العودة للموقع</a>
 </header>
 
 <div class="tabs">
@@ -29,6 +30,7 @@
   <section class="panel active" id="panel-matches">
     <div style="text-align:center;"><span class="round-chip" id="targetRoundChip">جارٍ التحميل...</span></div>
     <p class="note">اختر أي نادٍ تعرف نتيجته هذه الجولة (مو لازم يكون ناديك) وسجّلها مع الخصم. ما فيه داعي تكرر نفس المباراة (نادٍ + خصم) المسجّلة مسبقًا بالأسفل — لكن لو النادي لعب أكثر من مباراة بنفس الجولة سجّل كل مباراة له بخصمها لحالها.</p>
+    <p class="note">نتائج المباريات مفتوحة لأي زائر بدون رمز، والمنظّم يراجع كل نتيجة قبل اعتمادها. أما «نقاطي هذي الجولة» فتحتاج رمزك لأنها باسمك.</p>
 
     <div class="card">
       <label class="field-label" for="clubSelect">النادي</label>
@@ -37,7 +39,7 @@
       <label class="field-label" for="opponentSelect">الخصم</label>
       <select id="opponentSelect"><option value="" disabled selected>اختر الخصم</option></select>
       <input type="text" id="opponentOtherInput" placeholder="اكتب اسم الخصم" style="display:none;">
-      <p class="note" style="margin-top:-6px;">اختر الخصم من القائمة، أو اختر "فريق آخر" لو خصمك مو من ضمن أندية المشاركين الـ27 وتكتب اسمه بنفسك.</p>
+      <p class="note" style="margin-top:-6px;">اختر الخصم من القائمة، أو اختر "فريق آخر" لو خصمك مو من ضمن أندية المشاركين (<span id="clubsCountNote">أندية المسابقة</span>) وتكتب اسمه بنفسك.</p>
 
       <label class="field-label" for="resultSelect">النتيجة</label>
       <select id="resultSelect">

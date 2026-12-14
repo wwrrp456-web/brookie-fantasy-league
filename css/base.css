@@ -57,7 +57,9 @@
     text-align:center;
     border-bottom:4px solid var(--gold);
   }
-  header svg{width:96px;height:96px;display:block;margin:0 auto 10px;}
+  /* الشعار الكبير للهيدر القديم فقط: الهيدر الجديد (app-header) أيقوناته صغيرة، وكانت هذي القاعدة
+     تكبّر أي أيقونة فيه بلا حجم خاص لـ96px (جرس التنبيه والتاج، مراجعة الزائر 13 ديسمبر) */
+  header:not(.app-header) svg{width:96px;height:96px;display:block;margin:0 auto 10px;}
   header h1{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:0.5px;}
   header p{margin:6px 0 0;color:var(--gold-light);font-size:1.15rem;font-weight:600;}
 
